@@ -1028,9 +1028,16 @@ def print_tips_after_export(st: list[StackEntry], args: CommonArgs) -> None:
     log(b("\nOnce the stack is reviewed, it is ready to land!"), level=1)
     if not args.land_disabled:
         log(LAND_STACK_TIP.format(**locals()))
+        pr_urls = "\n".join(
+            f"  {e.commit.title()[:50]:50s}  {e.pr}"
+            for e in st if e.has_pr()
+        )
+        if pr_urls:
+            log(b("PR URLs:"))
+            log(pr_urls)
 
 
-# ===----------------------------------------------------------------------=== #
+        # ===----------------------------------------------------------------------=== #
 # Entry point for 'submit' command
 # ===----------------------------------------------------------------------=== #
 def command_submit(
@@ -1437,7 +1444,14 @@ def print_tips_after_view(st: list[StackEntry], args: CommonArgs) -> None:
         log(UPDATE_STACK_TIP.format(**locals()))
         if not args.land_disabled:
             log(LAND_STACK_TIP.format(**locals()))
-        return
+            pr_urls = "\n".join(
+                f"  {e.commit.title()[:50]:50s}  {e.pr}"
+                for e in st if e.has_pr()
+            )
+            if pr_urls:
+                log(b("PR URLs:"))
+                log(pr_urls)
+    return
 
     # Stack is not ready to land, suggest exporting it first
     log(b("\nThis stack can't be landed yet, you need to export it first."))
